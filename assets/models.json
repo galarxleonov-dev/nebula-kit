@@ -1,0 +1,15 @@
+{
+  "_comment": "Fill in 'url' for each model with a direct download link. Entries with an empty url are skipped and logged as 'no link set'.",
+  "models": [
+    {"name": "RHeaXL", "group": "Image", "file": "RHeaXL.safetensors", "url": "", "size_mb": 6500},
+    {"name": "Rhea", "group": "Image", "file": "Rhea.safetensors", "url": "", "size_mb": 6500},
+    {"name": "Proteus", "group": "Image", "file": "Proteus.safetensors", "url": "", "size_mb": 6500},
+    {"name": "Iris", "group": "Image", "file": "Iris.safetensors", "url": "", "size_mb": 6500},
+    {"name": "Image", "group": "Image", "file": "Image.safetensors", "url": "", "size_mb": 6500},
+    {"name": "XyetherIRL", "group": "Image", "file": "XyetherIRL.safetensors", "url": "", "size_mb": 6500},
+    {"name": "Real-ESRGAN x4 Plus", "group": "Upscale", "file": "RealESRGAN_x4plus.pth", "url": "", "size_mb": 64},
+    {"name": "4x-UltraSharp", "group": "Upscale", "file": "4x-UltraSharp.pth", "url": "", "size_mb": 64},
+    {"name": "SD Inpainting 1.5", "group": "Autopainting", "file": "sd15-inpainting.safetensors", "url": "", "size_mb": 4000},
+    {"name": "LaMa Big", "group": "Image edit", "file": "lama_big.pt", "url": "", "size_mb": 200}
+  ]
+}

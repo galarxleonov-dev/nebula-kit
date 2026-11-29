@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.log
+assets/NebulaKit.ico
+.venv/
+venv/
+build/
+dist/
+*.spec.bak
+.DS_Store
+Thumbs.db
