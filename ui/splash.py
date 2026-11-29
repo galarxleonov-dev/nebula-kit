@@ -18,7 +18,7 @@ from ui.tools import TaskThread
 BG = ASSETS / "bg22.jpg"
 TICK_MS = 50
 RETRY_EVERY_MS = 20000
-MAX_AUTO_RETRIES = 5
+MAX_AUTO_RETRIES = 30          # keep trying (with the user able to skip) instead of stopping early
 PARA_MS = 6000                 # each big paragraph stays this long, then the next one comes
 PARA_LOOPS = 2                 # the paragraph list plays through twice, then the last one stays until the app opens
 PARAGRAPHS = ["main", "features", "ambition", "plan", "why"]

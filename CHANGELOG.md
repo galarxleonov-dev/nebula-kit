@@ -23,6 +23,10 @@
 - Picture position (3 x 3 grid) and picture size (20-100%) inside the new canvas.
 - The live preview shows the exact result; the engine uses the same layout (`ai/engine.py` extend_layout, extend_canvas).
 
+## Fixed: model downloads on Windows
+- Downloads failed with CERTIFICATE_VERIFY_FAILED on some PCs, so Real-ESRGAN and LaMa never installed.
+  Downloads now check certificates against the certifi CA bundle, which the installer includes (`ai/download.py`, `certifi` pinned in requirements).
+
 ## Logs and crashes
 - Every line is written to disk immediately (nothing is lost on a crash).
 - Uncaught exceptions in the main thread, in background threads and in Qt slots are written to the log with a traceback.

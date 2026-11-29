@@ -340,3 +340,10 @@ EN.update({"orient_vertical": "Vertical", "orient_horizontal": "Horizontal", "cu
            "place_picture": "Picture position", "picture_size": "Picture size"})
 RU.update({"orient_vertical": "Вертикально", "orient_horizontal": "Горизонтально", "custom_ratio": "Свое соотношение",
            "place_picture": "Положение изображения", "picture_size": "Размер изображения"})
+
+EN.update({"help_center": "Help center", "uninstall_app": "Uninstall Nebula Kit",
+           "uninstall_confirm": "Uninstall Nebula Kit? The uninstaller will ask whether to delete your library and settings.",
+           "uninstall_missing": "The uninstaller was not found. Use Start menu → Uninstall Nebula Kit beta, or Windows Settings → Apps."})
+RU.update({"help_center": "Центр помощи", "uninstall_app": "Удалить Nebula Kit",
+           "uninstall_confirm": "Удалить Nebula Kit? Деинсталлятор спросит, удалить ли библиотеку и настройки.",
+           "uninstall_missing": "Деинсталлятор не найден. Используйте меню Пуск → Uninstall Nebula Kit beta или Параметры Windows → Приложения."})

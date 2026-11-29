@@ -3,6 +3,7 @@ and Hugging Face repository snapshots. All of it reports progress and honours ca
 import hashlib
 import shutil
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.request
@@ -29,7 +30,24 @@ def md5_of(path, block=4 * 1024 * 1024):
     return h.hexdigest()
 
 
-def http_download(url, dest, progress=None, cancelled=lambda: False, token="", md5="", retries=4):
+_SSL_CONTEXT = None
+
+
+def _ssl_context():
+    """HTTPS context that verifies certificates against the CA bundle shipped with certifi.
+    A packaged Windows app cannot always find the system certificate store, which made every model download fail
+    with CERTIFICATE_VERIFY_FAILED. certifi's bundle is included in the build, so the check works on every PC."""
+    global _SSL_CONTEXT
+    if _SSL_CONTEXT is None:
+        try:
+            import certifi
+            _SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+        except Exception:
+            _SSL_CONTEXT = ssl.create_default_context()
+    return _SSL_CONTEXT
+
+
+def http_download(url, dest, progress=None, cancelled=lambda: False, token="", md5="", retries=8):
     """Download `url` to `dest`. Resumes from dest.part when the server supports ranges.
     progress(done_bytes, total_bytes, bytes_per_second)."""
     dest = Path(dest)
@@ -45,7 +63,7 @@ def http_download(url, dest, progress=None, cancelled=lambda: False, token="", m
                 headers["Range"] = f"bytes={have}-"
             req = urllib.request.Request(url, headers=headers)
             try:
-                resp = urllib.request.urlopen(req, timeout=30)
+                resp = urllib.request.urlopen(req, timeout=60, context=_ssl_context())
             except urllib.error.HTTPError as e:
                 if e.code == 416 and have:           # already complete
                     break
@@ -80,7 +98,7 @@ def http_download(url, dest, progress=None, cancelled=lambda: False, token="", m
         except (urllib.error.URLError, socket.timeout, ConnectionError, DownloadError, OSError) as e:
             if attempt == retries:
                 raise DownloadError(str(e)) from e
-            time.sleep(min(2 ** attempt, 8))
+            time.sleep(min(2 ** attempt, 30))           # back off: 2, 4, 8 ... up to 30 s between tries
     if md5 and md5_of(part) != md5:
         part.unlink(missing_ok=True)
         raise DownloadError("checksum mismatch; the file was removed, try again")

@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (QGraphicsOpacityEffect, QApplication, QButtonGrou
 from core import APP_NAME, APP_VERSION, ASSETS, log
 from ui.brand import Wordmark
 from ui.hangar import HangarPage
-from ui.controls import open_help
 from ui.icons import icon, svg_file_pixmap
 from ui.pages import LibrariesPage, LibraryPage, UploadPage
 from ui.playlist import PlaylistPage
@@ -58,7 +57,7 @@ class SearchField(QFrame):
 
 
 class TopBar(QWidget):
-    """Logo and wordmark on the left, the search bar exactly at the centre, Help and Settings on the right.
+    """Logo and wordmark on the left, the search bar exactly at the centre, Settings on the right.
     The two side columns have equal stretch, so the search bar stays centred whatever the window width."""
     logo_clicked = Signal()
     settings_clicked = Signal()
@@ -98,9 +97,6 @@ class TopBar(QWidget):
         rh.setContentsMargins(0, 0, 0, 0)
         rh.setSpacing(6)
         rh.addStretch(1)
-        self.help = icon_btn("info", t("help_center_tip"))
-        self.help.clicked.connect(open_help)
-        rh.addWidget(self.help)
         self.settings = icon_btn("settings", t("settings"))
         self.settings.clicked.connect(lambda: self.settings_clicked.emit())
         rh.addWidget(self.settings)
@@ -283,7 +279,6 @@ class MainWindow(QMainWindow):
                           (PAGE_PLAYLIST, "playlist")):
             self.pill_buttons[page].setToolTip(t(key))
         self.top.settings.setToolTip(t("settings"))
-        self.top.help.setToolTip(t("help_center_tip"))
         self.top.logo_btn.setToolTip(t("sidebar_tip"))
         self.dashboard.libs_btn.setText(t("libraries"))
         self.dashboard.refresh()

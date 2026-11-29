@@ -1,5 +1,7 @@
 """Settings: General, Appearance, Libraries, AI & models, Shortcuts, Scripting, Logs, About."""
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
@@ -14,7 +16,7 @@ from ai.manager import size_text, speed_text
 from core import APP_VERSION, DATA_DIR, FONTS, LOG_FILE, SHELL_ITEMS, log, read_log
 from ui.brand import brand_row
 from ui import shell
-from ui.controls import ask, icon_btn, make_root, notice, tagged, warn
+from ui.controls import ask, icon_btn, make_root, notice, open_help, tagged, warn
 from ui.i18n import LANG_CODES, LANGUAGE_NAMES, model_note, set_language, t
 from ui.icons import icon
 from ui.manage import ManageTaxonomyDialog
@@ -456,13 +458,76 @@ class SettingsPage(QWidget):
             notice(self, t("saved_to", path=path))
 
     def _about(self):
+        from PySide6.QtWidgets import QApplication, QPushButton
         f, v = self._page(t("about"))
         v.addWidget(brand_row(APP_VERSION, 30))
-        lab = tagged(QLabel(t("about_body")), "muted")
-        lab.setWordWrap(True)
-        v.addWidget(lab)
+
+        def para(html):
+            from PySide6.QtGui import QColor, QPalette
+            lab = QLabel(html)
+            lab.setWordWrap(True)
+            lab.setOpenExternalLinks(True)
+            pal = lab.palette()
+            pal.setColor(QPalette.ColorRole.Link, QColor("#8A7DF0"))     # readable link colour on dark
+            lab.setPalette(pal)
+            return lab
+
+        v.addWidget(para(
+            "<p>Nebula Kit is a free, open-source toolkit for freelancers who work with design materials: "
+            "colors, gradients, combos, brushes and templates, plus local AI tools for upscaling, healing "
+            "and extending images. It runs on your own computer.</p>"))
+        v.addWidget(para(
+            "<p><b>Created by</b> Galarx Leonov, under the brand <b>Galarx Design</b>.<br>"
+            "<b>Started</b> November 2026 (first wireframes). <b>First beta</b> 29 November 2026.<br>"
+            "<b>License</b> GNU General Public License v3 (free software).</p>"))
+
+        v.addWidget(tagged(QLabel("VERSIONS"), "section"))
+        v.addWidget(para(
+            "<p><b>v1.2 beta</b> (current): new launch screen, centred search, sidebar overlay, aspect-ratio "
+            "canvas with picture placement and size, crash logging, Windows installer, model download fixes.<br>"
+            "<b>v1.1 beta</b>: wordmark, icon set, upscale, healing brush, zoom and before/after comparison.<br>"
+            "<b>v0.1.0</b>: first build.</p>"))
+        v.addWidget(tagged(QLabel("UPCOMING"), "section"))
+        v.addWidget(para(
+            "<p>Manual model upload for healing and autopainting. Upscale models grouped by PC requirements. "
+            "Text-to-image and image-to-image. Google Drive and server connections. Music upload redesign. "
+            "Uzbek, Japanese and Chinese translations.</p>"))
+
+        v.addWidget(tagged(QLabel("LINKS"), "section"))
+        v.addWidget(para(
+            "<p>GitHub (creator): <a href='https://github.com/galarxleonov-dev'>github.com/galarxleonov-dev</a><br>"
+            "Project: <a href='https://github.com/galarxleonov-dev/nebula-kit'>github.com/galarxleonov-dev/nebula-kit</a><br>"
+            "Telegram channel: <a href='https://t.me/Galarx'>@Galarx</a><br>"
+            "Telegram: <a href='https://t.me/galarx_design'>@galarx_design</a><br>"
+            "Instagram: <a href='https://instagram.com/galarx_dzn'>@galarx_dzn</a></p>"))
+
+        row = QHBoxLayout()
+        help_btn = tagged(QPushButton(t("help_center")), "primary")
+        help_btn.setIcon(icon("info"))
+        help_btn.clicked.connect(open_help)
+        uninstall_btn = QPushButton(t("uninstall_app"))
+        uninstall_btn.setIcon(icon("trash"))
+        uninstall_btn.setObjectName("danger")
+        uninstall_btn.clicked.connect(self._uninstall)
+        row.addWidget(help_btn)
+        row.addStretch(1)
+        row.addWidget(uninstall_btn)
+        v.addLayout(row)
+
         v.addWidget(tagged(QLabel(t("model_licenses").upper()), "section"))
         for m in R.required() + R.OPTIONAL:
             v.addWidget(tagged(QLabel(f"{m.name}: {m.license}   {m.homepage}"), "muted"))
         v.addStretch(1)
         return f
+
+    def _uninstall(self):
+        """Starts the Windows uninstaller that the setup program placed next to the app, then closes Nebula Kit."""
+        from PySide6.QtWidgets import QApplication
+        if not ask(self, t("uninstall_confirm")):
+            return
+        unins = Path(sys.executable).parent / "unins000.exe" if getattr(sys, "frozen", False) else None
+        if unins is None or not unins.exists():
+            return notice(self, t("uninstall_missing"))
+        log.info("Uninstall started: %s", unins)
+        subprocess.Popen([str(unins)])
+        QApplication.instance().quit()
