@@ -1,11 +1,27 @@
+# Python caches and build output
 __pycache__/
-*.py[cod]
-*.log
-assets/NebulaKit.ico
-.venv/
-venv/
+*.pyc
 build/
 dist/
 *.spec.bak
+
+# Local only
+
+*.log
+
+# Models and user data (large files; users download them inside the app)
+models/
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+*.onnx
+*.bin
+
+# Local environments and editor files
+.venv/
+venv/
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
