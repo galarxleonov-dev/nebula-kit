@@ -1,34 +1,28 @@
 @echo off
 cd /d "%~dp0"
-set PY=.venv\Scripts\python.exe
+set BV=build_venv
+set PY=%BV%\Scripts\python.exe
 
 if not exist "%PY%" (
-    echo ERROR: .venv was not found. Run start.bat once first.
-    pause
-    exit /b 1
+    py -3.12 -m venv %BV% || goto fail
 )
+"%PY%" -m pip install --upgrade pip || goto fail
+"%PY%" -m pip install torch --index-url https://download.pytorch.org/whl/cu126 || goto fail
+"%PY%" -m pip install -r requirements.txt pyinstaller || goto fail
 
-"%PY%" -m pip install --upgrade pyinstaller
-if errorlevel 1 (
-    echo ERROR: could not install PyInstaller.
-    pause
-    exit /b 1
-)
+"%PY%" -m PyInstaller --noconfirm --clean --onefile --windowed ^
+  --name NebulaKit --icon assets\NebulaKit.ico ^
+  --add-data "assets;assets" --add-data "ui\locales;ui\locales" ^
+  --collect-all diffusers --collect-all compel --collect-all accelerate --collect-all peft ^
+  main.py || goto fail
 
-"%PY%" -m PyInstaller --onefile --noconsole --clean --name NebulaKit --icon assets\NebulaKit.ico launcher.py
-if errorlevel 1 (
-    echo ERROR: the PyInstaller build failed. Scroll up for the first error.
-    pause
-    exit /b 1
-)
-
-copy /Y dist\NebulaKit.exe NebulaKit.exe
-if errorlevel 1 (
-    echo ERROR: could not copy NebulaKit.exe.
-    pause
-    exit /b 1
-)
-
+for %%F in (dist\NebulaKit.exe) do echo Size: %%~zF bytes
 echo.
-echo Done. NebulaKit.exe is in the project folder.
+echo Done: dist\NebulaKit.exe
 pause
+exit /b 0
+
+:fail
+echo Build failed. Scroll up for the first error.
+pause
+exit /b 1
