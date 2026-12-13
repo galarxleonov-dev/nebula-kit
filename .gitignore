@@ -1,0 +1,32 @@
+# Python caches and build output
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec
+*.spec.bak
+
+# Local only
+*.log
+logs/
+settings.json
+
+# Models and user data (large files; users download them inside the app)
+models/
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+*.onnx
+*.bin
+
+# Built executables (publish them as GitHub release assets instead)
+*.exe
+
+# Local environments and editor files
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
